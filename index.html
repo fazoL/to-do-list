@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Tarefas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen bg-gray-100 p-4">
+    <div class="bg-white p-6 md:p-8 rounded-2xl shadow-xl w-full max-w-md border border-gray-200">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Lista de Tarefas</h1>
+        
+        <!-- Input de Adicionar Tarefa -->
+        <div class="flex items-center space-x-2 mb-6">
+            <input type="text" id="taskInput" placeholder="Adicionar nova tarefa..." class="flex-grow p-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-200">
+            <button id="addTaskBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-5 rounded-lg shadow-md transition duration-200 transform hover:scale-105">
+                Adicionar
+            </button>
+        </div>
+
+        <!-- Lista de Tarefas -->
+        <ul id="taskList" class="space-y-3">
+            <!-- As tarefas serão adicionadas aqui via JavaScript -->
+        </ul>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const taskInput = document.getElementById('taskInput');
+            const addTaskBtn = document.getElementById('addTaskBtn');
+            const taskList = document.getElementById('taskList');
+
+            // Carregar tarefas do localStorage
+            let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+            function renderTasks() {
+                taskList.innerHTML = '';
+                tasks.forEach((task, index) => {
+                    const li = document.createElement('li');
+                    li.classList.add('flex', 'items-center', 'justify-between', 'p-4', 'bg-gray-50', 'rounded-lg', 'shadow-sm', 'border', 'border-gray-200', 'transition', 'duration-200');
+
+                    // Conteúdo da tarefa
+                    const taskText = document.createElement('span');
+                    taskText.textContent = task.text;
+                    taskText.classList.add('text-lg', 'text-gray-700', 'flex-grow');
+                    if (task.completed) {
+                        taskText.classList.add('line-through', 'text-gray-400');
+                        li.classList.add('opacity-70');
+                    }
+                    li.appendChild(taskText);
+
+                    // Botões de ação
+                    const actionsDiv = document.createElement('div');
+                    actionsDiv.classList.add('flex', 'space-x-2', 'ml-4');
+
+                    // Botão de Concluir
+                    const completeBtn = document.createElement('button');
+                    completeBtn.textContent = '✔️';
+                    completeBtn.classList.add('p-2', 'bg-green-100', 'hover:bg-green-200', 'rounded-full', 'transition', 'duration-200');
+                    completeBtn.title = 'Marcar como concluída';
+                    completeBtn.onclick = () => toggleComplete(index);
+                    actionsDiv.appendChild(completeBtn);
+
+                    // Botão de Remover
+                    const removeBtn = document.createElement('button');
+                    removeBtn.textContent = '❌';
+                    removeBtn.classList.add('p-2', 'bg-red-100', 'hover:bg-red-200', 'rounded-full', 'transition', 'duration-200');
+                    removeBtn.title = 'Remover tarefa';
+                    removeBtn.onclick = () => removeTask(index);
+                    actionsDiv.appendChild(removeBtn);
+
+                    li.appendChild(actionsDiv);
+                    taskList.appendChild(li);
+                });
+            }
+
+            function saveTasks() {
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+            }
+
+            function addTask() {
+                const text = taskInput.value.trim();
+                if (text) {
+                    tasks.push({ text: text, completed: false });
+                    taskInput.value = '';
+                    saveTasks();
+                    renderTasks();
+                }
+            }
+
+            function toggleComplete(index) {
+                tasks[index].completed = !tasks[index].completed;
+                saveTasks();
+                renderTasks();
+            }
+
+            function removeTask(index) {
+                tasks.splice(index, 1);
+                saveTasks();
+                renderTasks();
+            }
+
+            addTaskBtn.addEventListener('click', addTask);
+
+            taskInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addTask();
+                }
+            });
+
+            renderTasks();
+        });
+    </script>
+</body>
+</html>
